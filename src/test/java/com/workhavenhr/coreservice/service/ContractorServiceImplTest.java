@@ -4,11 +4,14 @@ import com.workhavenhr.coreservice.model.entity.Contractor;
 import com.workhavenhr.coreservice.repository.ContractorRepository;
 import com.workhavenhr.coreservice.service.impl.ContractorServiceImpl;
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 
+import static org.assertj.core.api.AssertionsForClassTypes.assertThat;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 import org.mockito.junit.jupiter.MockitoExtension;
 
@@ -16,8 +19,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
@@ -30,6 +31,7 @@ public class ContractorServiceImplTest {
     private ContractorServiceImpl contractorServiceImpl;
 
     private Contractor contractor;
+    private Contractor updatedDetails;
 
     @BeforeEach
     void setUp() {
@@ -48,6 +50,7 @@ public class ContractorServiceImplTest {
         // Contractor-specific fields
         contractor.setDailyRate(100.0);
         contractor.setContractDurationDays(60);
+
     }
 
     // ---------------------------------------- Test 1 -----------------------------------------------------
@@ -73,6 +76,7 @@ public class ContractorServiceImplTest {
 
     // ---------------------------------------- Test 2 -----------------------------------------------------
     @Test
+    @DisplayName("Should successfully return single contractor record when contractor exists")
     void getContractorById_Success() {
         // Arrange
         when(contractorRepository.findById(1L)).thenReturn(Optional.of(contractor));
@@ -119,5 +123,54 @@ public class ContractorServiceImplTest {
         // Verify interactions
         verify(contractorRepository, times(1)).findAll();
     }
+
+    @Test
+    void updateContractor_whenExists_updatesFieldsAndReturnsSavedContractor() {
+
+        // Set up
+        Long id = 1L;
+        Contractor existing = new Contractor();
+        Contractor details = new Contractor();
+        details.setFirstName("Tom");
+        details.setLastName("Justin David");
+        details.setEmail("tom.justin@example.com");
+        details.setDob(LocalDate.of(1990, 5, 15));
+        details.setPhoneNumber("+256712345678");
+        details.setNin("CM90001234ABCF");
+        details.setDailyRate(150.0);
+        details.setContractDurationDays(90);
+
+        // Arrange
+        when(contractorRepository.findById(id)).thenReturn(Optional.of(existing));
+        when(contractorRepository.save(existing)).thenReturn(existing);
+
+        // Act
+        Optional<Contractor> result =
+                contractorServiceImpl.updateContractor(id, details);
+
+        // Assert
+        assertTrue(result.isPresent());
+        assertSame(existing, result.get());
+        assertAll(
+                () -> assertEquals("Tom", existing.getFirstName()),
+                () -> assertEquals("Justin David", existing.getLastName()),
+                () -> assertEquals("tom.justin@example.com", existing.getEmail()),
+                () -> assertEquals(LocalDate.of(1990, 5, 15), existing.getDob()),
+                () -> assertEquals("+256712345678", existing.getPhoneNumber()),
+                () -> assertEquals("CM90001234ABCF", existing.getNin()),
+                () -> assertEquals(150.0, existing.getDailyRate()),
+                () -> assertEquals(90, existing.getContractDurationDays())
+        );
+
+        // Verify
+        verify(contractorRepository).save(existing);
+    }
+
+
+
+
+
+
+
 
 }
