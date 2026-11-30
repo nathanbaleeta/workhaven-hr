@@ -39,17 +39,16 @@ public class UserController {
         return fullTimeEmployeeRepository.findAll();
     }
 
-
-    @GetMapping("/contractors")
-    public List<Contractor> getAllContractors() {
-        return contractorService.getAllContractors();
-    }
-
     // Add a Full-Time Employee
     @PostMapping("/full-time")
     public ResponseEntity<FullTimeEmployee> createFullTimeEmployee(@RequestBody FullTimeEmployee fullTimeEmployee) {
         FullTimeEmployee saved = fullTimeEmployeeRepository.save(fullTimeEmployee);
         return ResponseEntity.ok(saved);
+    }
+
+    @GetMapping("/contractors")
+    public List<Contractor> getAllContractors() {
+        return contractorService.getAllContractors();
     }
 
     // Add a Contractor

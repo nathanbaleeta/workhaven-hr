@@ -31,7 +31,6 @@ public class ContractorServiceImplTest {
     private ContractorServiceImpl contractorServiceImpl;
 
     private Contractor contractor;
-    private Contractor updatedDetails;
 
     @BeforeEach
     void setUp() {
@@ -124,8 +123,9 @@ public class ContractorServiceImplTest {
         verify(contractorRepository, times(1)).findAll();
     }
 
+    // ---------------------------------------- Test 4 -----------------------------------------------------
     @Test
-    void updateContractor_whenExists_updatesFieldsAndReturnsSavedContractor() {
+    void updateContractor_Success() {
 
         // Set up
         Long id = 1L;
@@ -164,6 +164,27 @@ public class ContractorServiceImplTest {
 
         // Verify
         verify(contractorRepository).save(existing);
+    }
+
+    // ---------------------------------------- Test 5 -----------------------------------------------------
+    @Test
+    void updateContractor_whenDoesNotExist_NotSuccessful() {
+        // Set up
+        Long id = 1L;
+        Contractor details = new Contractor();
+
+        // Arrange
+        when(contractorRepository.findById(id)).thenReturn(Optional.empty());
+
+        // Act
+        Optional<Contractor> result =
+                contractorServiceImpl.updateContractor(id, details);
+
+        // Assert
+        assertTrue(result.isEmpty());
+
+        // Verify
+        verify(contractorRepository, never()).save(any(Contractor.class));
     }
 
 
