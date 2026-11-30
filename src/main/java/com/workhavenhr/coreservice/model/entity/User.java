@@ -8,14 +8,11 @@ import lombok.*;
 import java.time.LocalDate;
 import com.fasterxml.jackson.annotation.JsonFormat;
 
-
-
 @Entity
 @Table(name = "app_user")
 @Inheritance(strategy = InheritanceType.JOINED)
 @Getter @Setter @NoArgsConstructor @AllArgsConstructor
 public abstract class User {
-
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
