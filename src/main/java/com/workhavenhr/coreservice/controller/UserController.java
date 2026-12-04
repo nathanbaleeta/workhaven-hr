@@ -59,7 +59,7 @@ public class UserController {
     }
 
     // Update a Contractor
-    @PutMapping("/{id}")
+    @PutMapping("/contractors/{id}")
     public ResponseEntity<Contractor> updateContractor(@PathVariable(value = "id") Long contractorId,
                                                     @Valid @RequestBody Contractor contractorDetails) {
         Optional<Contractor> optionalContractor = contractorService.updateContractor(contractorId, contractorDetails);
@@ -71,7 +71,7 @@ public class UserController {
     }
 
     // Delete a Contractor
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/contractors/{id}")
     public String deleteContractor(@PathVariable(value = "id") Long contractorId) {
         boolean deleted = contractorService.deleteContractor(contractorId);
         if (deleted) {
